@@ -1,15 +1,31 @@
 {
   "name": "nvidia-anthropic-proxy",
-  "version": "1.0.0",
-  "description": "Anthropic API compatible proxy for Nvidia API",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "Anthropic API compatible proxy for NVIDIA NIM and OpenAI-compatible APIs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "setup": "./setup.sh",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "tail": "wrangler tail"
+    "tail": "wrangler tail",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:check": "wrangler deploy --dry-run --outdir=.wrangler/dry-run",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build:check"
   },
   "devDependencies": {
-    "wrangler": "latest"
+    "@biomejs/biome": "^2.6.10",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
   }
 }

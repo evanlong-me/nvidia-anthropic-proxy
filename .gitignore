@@ -3,3 +3,5 @@ node_modules
 .dev.vars
 .claude
 .DS_Store
+dist
+coverage

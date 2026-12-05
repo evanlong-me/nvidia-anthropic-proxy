@@ -1,41 +1,45 @@
 #!/bin/bash
+set -euo pipefail
 
 echo "=== Nvidia Anthropic Proxy Setup ==="
 echo
 
-# 检查 npx
-if ! command -v npx &> /dev/null; then
-    echo "Error: npx not found. Please install Node.js first."
+# Check npx
+if ! command -v npx >/dev/null 2>&1; then
+    echo "Error: npx not found. Please install Node.js (>= 22.12.0) first."
     exit 1
 fi
 
-# 安装依赖
+# Install dependencies
 echo "Installing dependencies..."
 npm install
 
 echo
 
-# 确保已登录 Cloudflare：pipe 给 wrangler 会让 stdin 变成非交互式，
-# 此时若未登录就会强制要 CLOUDFLARE_API_TOKEN，所以先在这里登录
+# Ensure Cloudflare login before piping secrets via stdin
 if ! npx wrangler whoami >/dev/null 2>&1; then
     echo "Cloudflare not logged in. Opening browser to login..."
     npx wrangler login
     echo
 fi
 
-# 配置 NVIDIA_API_KEY
+# Configure NVIDIA_API_KEY (required)
 echo "Enter your NVIDIA API Key:"
-read -s NVIDIA_KEY
+read -r -s NVIDIA_KEY
 echo
-echo "$NVIDIA_KEY" | npx wrangler secret put NVIDIA_API_KEY
+if [ -z "$NVIDIA_KEY" ]; then
+    echo "Error: NVIDIA API Key cannot be empty."
+    exit 1
+fi
+printf '%s' "$NVIDIA_KEY" | npx wrangler secret put NVIDIA_API_KEY
 
-# 配置 AUTH_TOKEN (可选)
+# Configure AUTH_TOKEN (optional)
 echo
 echo "Enter AUTH_TOKEN to protect your proxy (leave empty to skip):"
-read -s AUTH_TOKEN
+read -r -s AUTH_TOKEN
 echo
 if [ -n "$AUTH_TOKEN" ]; then
-    echo "$AUTH_TOKEN" | npx wrangler secret put AUTH_TOKEN
+    printf '%s' "$AUTH_TOKEN" | npx wrangler secret put AUTH_TOKEN
     echo "AUTH_TOKEN configured."
 else
     echo "Skipped AUTH_TOKEN."
@@ -43,5 +47,6 @@ fi
 
 echo
 echo "=== Setup complete! ==="
+echo "Run 'npm run check' to verify types, lint, tests, and bundle"
 echo "Run 'npm run dev' to start local development"
 echo "Run 'npm run deploy' to deploy to Cloudflare"
